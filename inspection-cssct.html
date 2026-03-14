@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0a0f1a">
+<title>Inspection CSSCT — ESMS</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,500;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0f1a;--surface:#111827;--surface2:#1a2236;--border:#1e293b;--border-active:#334155;--text:#e2e8f0;--text-dim:#94a3b8;--text-muted:#64748b;--accent:#f59e0b;--accent-dim:rgba(245,158,11,.12);--green:#22c55e;--green-dim:rgba(34,197,94,.12);--red:#ef4444;--red-dim:rgba(239,68,68,.12);--orange:#f97316;--blue:#3b82f6;--radius:12px;--radius-sm:8px;--font:'DM Sans',sans-serif;--mono:'JetBrains Mono',monospace}
+*{margin:0;padding:0;box-sizing:border-box}html{font-size:15px;scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100dvh;-webkit-font-smoothing:antialiased;padding-bottom:100px}
+.app-header{position:sticky;top:0;z-index:100;background:rgba(10,15,26,.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:16px 20px}
+.app-header h1{font-size:1.15rem;font-weight:700;letter-spacing:-.02em;display:flex;align-items:center;gap:10px}
+.header-sub{font-size:.75rem;color:var(--text-muted);margin-top:4px}
+.meta-bar{padding:16px 20px;display:flex;flex-direction:column;gap:10px}
+.meta-field{display:flex;flex-direction:column;gap:4px}
+.meta-field label{font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);font-weight:600}
+.meta-field input,.meta-field select{background:var(--surface);border:1px solid var(--border);color:var(--text);font-family:var(--font);font-size:.9rem;padding:10px 14px;border-radius:var(--radius-sm);outline:none;transition:border-color .2s}
+.meta-field input:focus,.meta-field select:focus{border-color:var(--accent)}
+.meta-row{display:flex;gap:10px}.meta-row .meta-field{flex:1}
+.stats-banner{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 20px 16px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px;text-align:center}
+.stat-value{font-family:var(--mono);font-size:1.5rem;font-weight:600;line-height:1}
+.stat-value.green{color:var(--green)}.stat-value.red{color:var(--red)}.stat-value.orange{color:var(--accent)}
+.stat-label{font-size:.65rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);margin-top:4px}
+.progress-wrap{padding:0 20px 20px}
+.progress-bar-bg{height:6px;background:var(--surface2);border-radius:3px;overflow:hidden}
+.progress-bar-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--green));border-radius:3px;transition:width .4s;width:0%}
+.progress-text{display:flex;justify-content:space-between;font-size:.7rem;color:var(--text-muted);margin-top:6px;font-family:var(--mono)}
+.cat-nav{display:flex;overflow-x:auto;gap:6px;padding:0 20px 16px;scrollbar-width:none}
+.cat-nav::-webkit-scrollbar{display:none}
+.cat-pill{flex-shrink:0;padding:8px 14px;border-radius:20px;border:1px solid var(--border);background:var(--surface);color:var(--text-dim);font-size:.75rem;font-weight:500;cursor:pointer;transition:all .2s;white-space:nowrap;user-select:none}
+.cat-pill:hover{border-color:var(--border-active)}
+.cat-pill.active{background:var(--accent-dim);border-color:var(--accent);color:var(--accent)}
+.cat-pill .pill-count{display:inline-block;background:rgba(255,255,255,.08);border-radius:10px;padding:1px 7px;margin-left:6px;font-family:var(--mono);font-size:.65rem}
+.category-section{padding:0 20px 24px}.category-section[hidden]{display:none}
+.cat-header{display:flex;align-items:center;gap:10px;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+.cat-icon{width:36px;height:36px;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;font-size:1.1rem}
+.cat-title{font-size:1rem;font-weight:700}.cat-subtitle{font-size:.7rem;color:var(--text-muted)}
+.check-group{margin-bottom:8px}
+.check-group-title{font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--text-muted);font-weight:600;margin:16px 0 8px;padding-left:4px}
+.check-item{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:6px;cursor:pointer;transition:all .2s;user-select:none;-webkit-tap-highlight-color:transparent}
+.check-item:hover{border-color:var(--border-active)}
+.check-item.checked{background:var(--green-dim);border-color:rgba(34,197,94,.25)}
+.check-item.checked .check-box{background:var(--green);border-color:var(--green)}
+.check-item.na{background:var(--surface2);border-color:var(--border);opacity:.5}
+.check-item.na .check-box{background:var(--text-muted);border-color:var(--text-muted)}
+.check-box{flex-shrink:0;width:22px;height:22px;border:2px solid var(--border-active);border-radius:6px;display:flex;align-items:center;justify-content:center;transition:all .15s;margin-top:1px;font-size:.7rem;font-weight:700;color:#fff}
+.check-text{flex:1;font-size:.85rem;line-height:1.45}
+.check-ref{font-family:var(--mono);font-size:.6rem;color:var(--text-muted);margin-top:3px}
+.check-actions{display:flex;gap:4px;flex-shrink:0;margin-top:2px}
+.btn-na{padding:3px 8px;font-size:.6rem;font-family:var(--mono);background:var(--surface2);border:1px solid var(--border);border-radius:4px;color:var(--text-muted);cursor:pointer;transition:all .15s}
+.btn-na:hover{border-color:var(--text-muted)}.btn-na.active{background:var(--text-muted);color:var(--bg)}
+.check-note{margin-top:6px}
+.check-note textarea{width:100%;background:rgba(0,0,0,.2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:var(--font);font-size:.78rem;padding:8px 10px;resize:vertical;min-height:36px;outline:none}
+.check-note textarea:focus{border-color:var(--accent)}
+.check-note textarea::placeholder{color:var(--text-muted)}
+.sub-item{margin-left:20px;border-left:3px solid var(--border-active);background:var(--surface2)}
+.sub-item .check-text{font-size:.8rem;color:var(--text-dim)}
+.duerp-tag{display:inline-block;background:rgba(251,146,60,.15);color:#fb923c;font-size:.55rem;font-family:var(--mono);padding:1px 5px;border-radius:3px;margin-left:6px;vertical-align:middle;font-weight:600;letter-spacing:.03em}
+.bottom-bar{position:fixed;bottom:0;left:0;right:0;background:rgba(10,15,26,.95);backdrop-filter:blur(20px);border-top:1px solid var(--border);padding:12px 20px;display:flex;gap:10px;z-index:100}
+.btn-export{flex:1;padding:14px;border-radius:var(--radius-sm);border:none;font-family:var(--font);font-size:.85rem;font-weight:600;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-export.primary{background:var(--accent);color:var(--bg)}.btn-export.primary:hover{filter:brightness(1.1)}
+.btn-export.secondary{background:var(--surface);color:var(--text);border:1px solid var(--border)}
+.btn-export.danger{background:var(--red-dim);color:var(--red);border:1px solid rgba(239,68,68,.2);flex:0 0 auto;padding:14px 18px}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--green);color:#fff;padding:10px 20px;border-radius:20px;font-size:.8rem;font-weight:600;opacity:0;pointer-events:none;transition:all .3s;z-index:200;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border-active);border-radius:2px}
+@media(min-width:640px){.meta-bar,.stats-banner,.progress-wrap,.cat-nav,.category-section,.bottom-bar{max-width:680px;margin-left:auto;margin-right:auto}.app-header h1{max-width:680px;margin:0 auto}.app-header .header-sub{max-width:680px;margin:4px auto 0}}
+</style>
+</head>
+<body>
+<header class="app-header">
+  <h1><span class="icon">🛡️</span> Inspection CSSCT — ESMS</h1>
+  <div class="header-sub">Checklist terrain · Adapei 77 · DUERP intégré</div>
+</header>
+<div class="meta-bar">
+  <div class="meta-row">
+    <div class="meta-field"><label>Établissement</label><input type="text" id="etablissement" placeholder="Nom de l'établissement"></div>
+    <div class="meta-field"><label>Type ESMS</label><select id="type-esms"><option value="">— Choisir —</option><option value="EHPAD">EHPAD</option><option value="FAM">FAM</option><option value="MAS">MAS</option><option value="FH">Foyer hébergement</option><option value="ESAT">ESAT</option><option value="SSIAD">SSIAD</option><option value="Autre">Autre</option></select></div>
+  </div>
+  <div class="meta-row">
+    <div class="meta-field"><label>Date d'inspection</label><input type="date" id="date-inspection"></div>
+    <div class="meta-field"><label>Inspecteur(s)</label><input type="text" id="inspecteurs" placeholder="Noms"></div>
+  </div>
+</div>
+<div class="stats-banner">
+  <div class="stat-card"><div class="stat-value green" id="stat-ok">0</div><div class="stat-label">Conforme</div></div>
+  <div class="stat-card"><div class="stat-value red" id="stat-nc">0</div><div class="stat-label">Non conforme</div></div>
+  <div class="stat-card"><div class="stat-value orange" id="stat-na">0</div><div class="stat-label">N/A</div></div>
+</div>
+<div class="progress-wrap"><div class="progress-bar-bg"><div class="progress-bar-fill" id="progress-fill"></div></div><div class="progress-text"><span id="progress-label">0/0</span><span id="progress-pct">0%</span></div></div>
+<nav class="cat-nav" id="cat-nav"></nav>
+<main id="main-content"></main>
+<div class="bottom-bar">
+  <button class="btn-export danger" onclick="resetAll()">🗑️</button>
+  <button class="btn-export secondary" onclick="saveLocal()">💾 Sauver</button>
+  <button class="btn-export primary" onclick="exportCSV()">📄 CSV</button>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const CHECKLIST=[
+{id:"gouv",title:"Gouvernance & Conformité",icon:"⚖️",color:"#6366f1",groups:[
+{name:"Suivi des actions & PAPRIPACT",items:[
+{id:"G03",text:"Les actions correctives issues des inspections font l'objet d'un suivi formalisé",ref:""},
+{id:"G04",text:"Le registre DGI est accessible et à jour",ref:"L4131-2"},
+{id:"G09",text:"Un PAPRIPACT détaillé (objectifs, ressources, calendrier) existe pour les structures ≥50 salariés",ref:"L4121-3-1"}
+]}]},
+
+{id:"env",title:"Environnement & Locaux",icon:"🏢",color:"#10b981",groups:[
+{name:"Chutes de plain-pied (C1)",items:[
+{id:"L01",text:"Sols propres, secs et non glissants dans les couloirs et parties communes",ref:"DUERP C1",sub:false},
+{id:"L02",text:"Absence de câbles, tuyaux ou objets au sol gênant la circulation",ref:"DUERP C1"},
+{id:"L03",text:"Revêtements de sol en bon état (pas de trous, carrelage cassé, moquette décollée)",ref:"DUERP C1"},
+{id:"L04",text:"Escaliers équipés de mains courantes et bandes antidérapantes",ref:"DUERP C1"},
+{id:"L05",text:"Seuils de portes et dénivellations signalés et sécurisés",ref:"DUERP C1"}
+]},
+{name:"Éclairage (C2)",items:[
+{id:"L06",text:"Éclairage suffisant et homogène dans toutes les zones de travail",ref:"DUERP C2 / R4223-2"},
+{id:"L07",text:"Absence d'ampoules ou tubes HS dans les zones de passage et de soin",ref:"DUERP C2"},
+{id:"L08",text:"Éclairage de sécurité (BAES/BAEH) fonctionnel",ref:"DUERP C2"},
+{id:"L09",text:"Absence de zones d'éblouissement ou de reflets gênants sur les postes de travail",ref:"DUERP C2"}
+]},
+{name:"Ambiance thermique & bruit (C4)",items:[
+{id:"L10",text:"Température des locaux de travail adaptée à l'activité (ni froid excessif, ni surchauffe)",ref:"DUERP C4 / R4223-13"},
+{id:"L11",text:"Système de chauffage/climatisation fonctionnel et entretenu",ref:"DUERP C4"},
+{id:"L12",text:"Absence de courants d'air nuisibles sur les postes de travail",ref:"DUERP C4"},
+{id:"L13",text:"Niveau sonore acceptable dans les espaces de vie et de travail (pas de gêne manifeste)",ref:"DUERP C4 / R4431-1"},
+{id:"L14",text:"Protections auditives disponibles dans les zones bruyantes (blanchisserie, cuisine, ateliers)",ref:"DUERP C4"}
+]},
+{name:"Circulation interne (S5)",items:[
+{id:"L15",text:"Couloirs et voies de circulation dégagés et libres d'encombrement",ref:"DUERP S5 / R4224-3"},
+{id:"L16",text:"Croisements piétons/véhicules/chariots sécurisés et signalés",ref:"DUERP S5"},
+{id:"L17",text:"Parking et accès extérieurs en bon état (pas de nids de poule, verglas traité)",ref:"DUERP S5"}
+]},
+{name:"Organisation des secours (C6)",items:[
+{id:"L18",text:"Trousse de premiers secours accessible, complète et vérifiée périodiquement",ref:"DUERP C6 / R4224-14"},
+{id:"L19",text:"Numéros d'urgence affichés de manière visible",ref:"DUERP C6"},
+{id:"L20",text:"DAE (défibrillateur) présent, signalé et vérifié",ref:"DUERP C6 / L5233-1"},
+{id:"L21",text:"Consignes d'évacuation affichées dans chaque zone, plans à jour",ref:"DUERP C6"}
+]},
+{name:"Sanitaires & locaux sociaux",items:[
+{id:"L22",text:"WC en nombre suffisant, propres et en état de fonctionnement",ref:"R4228-1"},
+{id:"L23",text:"Points d'eau potable accessibles aux salariés",ref:"R4225-2"},
+{id:"L24",text:"Local de repos / salle de pause disponible et aménagé",ref:"R4228-19"},
+{id:"L25",text:"Vestiaires disponibles avec casiers individuels fermant à clé",ref:"R4228-2"}
+]}]},
+
+{id:"haccp",title:"HACCP — Hygiène cuisine",icon:"🍽️",color:"#ef4444",groups:[
+{name:"Hygiène générale cuisine",items:[
+{id:"H27",text:"Plan de nettoyage-désinfection cuisine affiché et appliqué",ref:"Règl. 852/2004"},
+{id:"H28",text:"Contrôles de surface (lames gélosées, ATP) réalisés périodiquement",ref:"PMS"},
+{id:"H29",text:"Respect de la marche en avant dans les locaux de production",ref:"Règl. 852/2004"}
+]}]},
+
+{id:"rabc",title:"RABC — Blanchisserie",icon:"👕",color:"#06b6d4",groups:[
+{name:"Marche en avant & flux",items:[
+{id:"R01",text:"Séparation physique stricte entre zones sale et propre",ref:"NF EN 14065"},
+{id:"R02",text:"Flux unidirectionnels respectés (pas de croisement sale/propre)",ref:"NF EN 14065"},
+{id:"R03",text:"Marquages au sol et codes couleurs chariots en place et respectés",ref:""},
+{id:"R04",text:"Pressions d'air différentielles entre zones (si applicable)",ref:"NF EN 14065"}
+]},
+{name:"Linge contaminé & logistique",items:[
+{id:"R16",text:"Linge contaminé ségrégué à la source en sacs hydrosolubles",ref:"CPIAS"},
+{id:"R17",text:"Double emballage identifié pour le linge contaminé",ref:"CPIAS"},
+{id:"R19",text:"Chariots dédiés ou désinfectés entre sale et propre",ref:""},
+{id:"R20",text:"Stockage linge propre en armoires fermées, FIFO respecté",ref:"NF EN 14065"}
+]}]},
+
+{id:"secu",title:"Sécurité & Maintenance",icon:"🔧",color:"#f97316",groups:[
+{name:"Risque chimique",items:[
+{id:"S06",text:"Inventaire des produits chimiques à jour",ref:"R4412-1"},
+{id:"S07",text:"FDS accessibles à proximité des lieux d'utilisation",ref:"R4412-38"},
+{id:"S08",text:"Étiquetage CLP conforme sur tous les contenants",ref:"Règl. CLP 1272/2008"},
+{id:"S09",text:"Stockage séparatif avec rétention et ventilation adaptée",ref:"R4412-17"},
+{id:"S10",text:"Substitution des produits CMR évaluée et documentée",ref:"R4412-66"}
+]},
+{name:"Incendie",items:[
+{id:"S11",text:"Registre de sécurité incendie tenu à jour",ref:"R123-51 CCH"},
+{id:"S12",text:"Extincteurs vérifiés annuellement (étiquettes de contrôle)",ref:"R4227-39"},
+{id:"S13",text:"Système d'alarme incendie fonctionnel et testé",ref:""},
+{id:"S14",text:"Exercices d'évacuation réalisés semestriellement",ref:"R4227-39"},
+{id:"S15",text:"Issues de secours dégagées, signalées et éclairées",ref:"R4227-13"}
+]},
+{name:"Vérifications réglementaires",items:[
+{id:"S16",text:"Rapports de vérification électrique annuel (organisme accrédité)",ref:"R4226-14"},
+{id:"S18",text:"Dossier ventilation disponible, filtres/gaines nettoyés",ref:"R4222-1"},
+{id:"S19",text:"Contrôle annuel des installations de ventilation réalisé",ref:""}
+]},
+{name:"DASRI",items:[
+{id:"S20",text:"Tri DASRI conforme (conteneurs adaptés, filière identifiée)",ref:"R1335-1 CSP"},
+{id:"S21",text:"Stockage DASRI sécurisé, délais respectés",ref:"R1335-6 CSP"}
+]}]},
+
+{id:"tms",title:"Ergonomie & TMS",icon:"🦾",color:"#8b5cf6",groups:[
+{name:"Soins & mobilisation résidents",items:[
+{id:"T01",text:"Démarche ALM : évaluation des capacités avant chaque transfert",ref:"INRS ED 862"},
+{id:"T02",text:"Lève-personnes disponibles en nombre suffisant et utilisés",ref:""},
+{id:"T03",text:"Verticalisateurs disponibles et utilisés",ref:""},
+{id:"T04",text:"Draps de glisse et aides à la mobilisation disponibles et utilisés",ref:""},
+{id:"T05",text:"Travail en binôme effectif pour les transferts lourds",ref:""},
+{id:"T06",text:"Taux d'utilisation réel des aides techniques mesuré",ref:"INRS"},
+{id:"T07",text:"Lits médicalisés à hauteur variable disponibles et fonctionnels",ref:""}
+]},
+{name:"Cuisine & blanchisserie",items:[
+{id:"T08",text:"Postes de travail réglables en hauteur",ref:""},
+{id:"T09",text:"Tapis anti-fatigue aux postes debout prolongés",ref:""},
+{id:"T10",text:"Rotation des tâches pour limiter gestes répétitifs",ref:""},
+{id:"T11",text:"Chariots ergonomiques (poignées, roues directrices)",ref:""}
+]},
+{name:"Postures contraignantes observées (DUERP S10)",items:[
+{id:"T18",text:"⚠ Agents en position debout prolongée / piétinement constaté",ref:"DUERP S10",duerp:true},
+{id:"T19",text:"⚠ Position fixe tête/cou prolongée observée (écran, tri linge, soins)",ref:"DUERP S10",duerp:true},
+{id:"T20",text:"⚠ Travail à genoux ou accroupi observé",ref:"DUERP S10",duerp:true},
+{id:"T21",text:"⚠ Utilisation d'outils vibrants constatée sans protection",ref:"DUERP S10",duerp:true},
+{id:"T22",text:"⚠ Port de charges lourdes sans aide technique observé",ref:"DUERP S10",duerp:true}
+]},
+{name:"Formation",items:[
+{id:"T15",text:"100% des soignants formés PRAP 2S (recyclage à jour)",ref:"INRS"},
+{id:"T16",text:"Formation spécifique aux aides techniques dispensée",ref:""},
+{id:"T17",text:"Référent TMS/ergonomie identifié dans l'établissement",ref:""}
+]}]},
+
+{id:"rps",title:"RPS & Organisation",icon:"🧠",color:"#ec4899",groups:[
+{name:"Intensité & temps de travail",items:[
+{id:"P01",text:"Adéquation effectifs/charge de travail évaluée",ref:"ANACT"},
+{id:"P01a",text:"↳ Horaires de travail dépassant régulièrement les amplitudes prévues",ref:"DUERP",duerp:true,sub:true},
+{id:"P01b",text:"↳ Travail de nuit effectif et pris en compte dans l'évaluation",ref:"DUERP",duerp:true,sub:true},
+{id:"P01c",text:"↳ Coupures ≥3h dans la journée imposées aux salariés",ref:"DUERP",duerp:true,sub:true},
+{id:"P01d",text:"↳ Modifications de planning à moins de 72h constatées",ref:"DUERP",duerp:true,sub:true},
+{id:"P01e",text:"↳ Astreintes fréquentes impactant la récupération",ref:"DUERP",duerp:true,sub:true},
+{id:"P02",text:"Prise réelle des pauses vérifiée",ref:""},
+{id:"P02a",text:"↳ Abandon de tâches en cours observé (interruptions fréquentes, surcharge)",ref:"DUERP",duerp:true,sub:true},
+{id:"P04",text:"Heures supplémentaires suivies et analysées",ref:""},
+{id:"P05",text:"Indicateurs d'alerte suivis : absentéisme, turnover",ref:"INRS"}
+]},
+{name:"Exigences émotionnelles & management",items:[
+{id:"P08",text:"Formation managers à la détection des signaux de détresse",ref:""},
+{id:"P08a",text:"↳ Professionnels exposés aux particularités du public (agressivité, fin de vie, dépendance)",ref:"DUERP",duerp:true,sub:true},
+{id:"P08b",text:"↳ Professionnels victimes ou témoins de violence de la part des usagers",ref:"DUERP",duerp:true,sub:true},
+{id:"P08c",text:"↳ Événements indésirables graves (FEI) récents sans débriefing",ref:"DUERP",duerp:true,sub:true}
+]},
+{name:"Autonomie & marges de manœuvre",items:[
+{id:"P09",text:"Espaces de discussion sur le travail institués et réguliers",ref:"ANACT"},
+{id:"P10",text:"Marges de manœuvre identifiées dans l'organisation",ref:""},
+{id:"P10a",text:"↳ Manque d'informations pour réaliser correctement le travail signalé",ref:"DUERP",duerp:true,sub:true},
+{id:"P10b",text:"↳ Effectifs de collègues insuffisants ressentis sur le terrain",ref:"DUERP",duerp:true,sub:true},
+{id:"P11",text:"Participation des salariés aux décisions impactant leur travail",ref:""}
+]},
+{name:"Rapports sociaux & conflits de valeurs",items:[
+{id:"P12",text:"Politique prévention violences internes formalisée",ref:"L1152-1"},
+{id:"P12a",text:"↳ Violence verbale entre collègues ou de la hiérarchie rapportée",ref:"DUERP",duerp:true,sub:true},
+{id:"P12b",text:"↳ Harcèlement moral ou sexuel signalé (ou indices)",ref:"DUERP",duerp:true,sub:true},
+{id:"P14",text:"Travail empêché / perte de sens identifié et traité",ref:"ANACT"},
+{id:"P14a",text:"↳ Conflits éthiques exprimés par les professionnels (contention, manque de temps, dignité)",ref:"DUERP",duerp:true,sub:true},
+{id:"P15",text:"Diagnostic RPS participatif réalisé ou programmé",ref:"ANACT/INRS"}
+]},
+{name:"Insécurité socio-économique",items:[
+{id:"P16",text:"Communication transparente sur l'avenir de l'établissement",ref:""},
+{id:"P17",text:"Accompagnement des changements organisationnels",ref:""},
+{id:"P17a",text:"↳ Inquiétude exprimée sur la pérennité des postes ou de la structure",ref:"DUERP",duerp:true,sub:true}
+]}]},
+
+{id:"doc",title:"Documentation & Formation",icon:"📋",color:"#14b8a6",groups:[
+{name:"Formations & habilitations",items:[
+{id:"D01",text:"Personnel denrées formé HACCP (recyclage à jour)",ref:"Règl. 852/2004"},
+{id:"D03",text:"Soignants formés aux risques physiques (PRAP 2S)",ref:"INRS"},
+{id:"D04",text:"Habilitations électriques à jour",ref:"R4544-9"},
+{id:"D05",text:"SST formés et recyclés",ref:"R4224-15"},
+{id:"D06",text:"Registre des formations tenu à jour",ref:""}
+]},
+{name:"Documentation opérationnelle",items:[
+{id:"D09",text:"Protocoles nettoyage-désinfection affichés et à jour",ref:""},
+{id:"D10",text:"Registre de sécurité incendie à jour",ref:"R123-51"},
+{id:"D11",text:"Fiches de signalement EI disponibles et utilisées",ref:""}
+]}]},
+
+{id:"ext",title:"Services externalisés",icon:"🤝",color:"#a855f7",groups:[
+{name:"Co-activité prestataires",items:[
+{id:"E10",text:"Plans de prévention co-activité établis par prestataire",ref:"R4512-6"},
+{id:"E11",text:"Protocoles sécurité chargement/déchargement en place",ref:"R4515-1"}
+]}]},
+
+{id:"spe",title:"Spécificités ESMS",icon:"🏥",color:"#0ea5e9",groups:[
+{name:"FAM / MAS",items:[
+{id:"X04",text:"Sécurisation contre les fugues (anti-errance opérationnel)",ref:""},
+{id:"X05",text:"Protocole gestion agressivité/comportements-défis",ref:""},
+{id:"X06",text:"Stockages sécurisés (produits dangereux inaccessibles)",ref:""},
+{id:"X07",text:"Risques de ligature évalués et mesures prises",ref:""},
+{id:"X08",text:"Hygiène des ateliers thérapeutiques vérifiée",ref:""}
+]},
+{name:"ESAT",items:[
+{id:"X13",text:"Évaluation des risques adaptée aux postes usagers",ref:""},
+{id:"X14",text:"EPI adaptés disponibles et portés par les usagers",ref:""},
+{id:"X15",text:"Formation sécurité adaptée au handicap dispensée",ref:""}
+]}]}
+];
+
+let state={},activeCategory='all';
+function initState(){const s=localStorage.getItem('cssct-v3');if(s){try{const p=JSON.parse(s);state=p.state||{};if(p.meta){document.getElementById('etablissement').value=p.meta.etablissement||'';document.getElementById('type-esms').value=p.meta.typeEsms||'';document.getElementById('date-inspection').value=p.meta.date||'';document.getElementById('inspecteurs').value=p.meta.inspecteurs||''}}catch(e){state={}}}if(!document.getElementById('date-inspection').value)document.getElementById('date-inspection').value=new Date().toISOString().split('T')[0]}
+function getAllItems(){const r=[];CHECKLIST.forEach(c=>c.groups.forEach(g=>g.items.forEach(i=>r.push(i))));return r}
+function updateStats(){const a=getAllItems();let ok=0,na=0;a.forEach(i=>{const s=state[i.id];if(s){if(s.status==='ok')ok++;else if(s.status==='na')na++}});document.getElementById('stat-ok').textContent=ok;document.getElementById('stat-nc').textContent=a.length-ok-na;document.getElementById('stat-na').textContent=na;const cc=ok+na,pct=a.length>0?Math.round(cc/a.length*100):0;document.getElementById('progress-fill').style.width=pct+'%';document.getElementById('progress-label').textContent=cc+'/'+a.length+' évalués';document.getElementById('progress-pct').textContent=pct+'%';CHECKLIST.forEach(c=>{const p=document.getElementById('pill-'+c.id);if(!p)return;let co=0,ct=0;c.groups.forEach(g=>g.items.forEach(i=>{ct++;if(state[i.id]?.status==='ok')co++}));const e=p.querySelector('.pill-count');if(e)e.textContent=co+'/'+ct})}
+function toggleItem(id){if(!state[id])state[id]={status:'nc',note:''};if(state[id].status==='na')return;state[id].status=state[id].status==='ok'?'nc':'ok';renderItem(id);updateStats()}
+function toggleNA(id,e){e.stopPropagation();if(!state[id])state[id]={status:'nc',note:''};state[id].status=state[id].status==='na'?'nc':'na';renderItem(id);updateStats()}
+function renderItem(id){const el=document.getElementById('item-'+id);if(!el)return;const s=state[id];el.classList.remove('checked','na');if(s?.status==='ok')el.classList.add('checked');if(s?.status==='na')el.classList.add('na');const b=el.querySelector('.btn-na');if(b)b.classList.toggle('active',s?.status==='na');const cb=el.querySelector('.check-box');if(cb)cb.textContent=s?.status==='ok'?'✓':s?.status==='na'?'—':''}
+function setNote(id,v){if(!state[id])state[id]={status:'nc',note:''};state[id].note=v}
+function renderNav(){const n=document.getElementById('cat-nav');let h='<div class="cat-pill '+(activeCategory==='all'?'active':'')+'" onclick="showCategory(\'all\')">📊 Tout</div>';CHECKLIST.forEach(c=>{let t=0;c.groups.forEach(g=>t+=g.items.length);h+='<div class="cat-pill '+(activeCategory===c.id?'active':'')+'" id="pill-'+c.id+'" onclick="showCategory(\''+c.id+'\')">'+c.icon+' '+c.title.split('—')[0].split('&')[0].trim()+'<span class="pill-count">0/'+t+'</span></div>'});n.innerHTML=h}
+function renderContent(){const m=document.getElementById('main-content');let h='';CHECKLIST.forEach(c=>{const hid=activeCategory!=='all'&&activeCategory!==c.id;h+='<section class="category-section" id="section-'+c.id+'" '+(hid?'hidden':'')+'>';h+='<div class="cat-header"><div class="cat-icon" style="background:'+c.color+'22;color:'+c.color+'">'+c.icon+'</div><div><div class="cat-title">'+c.title+'</div><div class="cat-subtitle">'+c.groups.reduce((a,g)=>a+g.items.length,0)+' points</div></div></div>';c.groups.forEach(g=>{h+='<div class="check-group"><div class="check-group-title">'+g.name+'</div>';g.items.forEach(i=>{const s=state[i.id]||{status:'nc',note:''};const cl=s.status==='ok'?'checked':s.status==='na'?'na':'';const isSub=i.sub?true:false;const isDuerp=i.duerp?true:false;h+='<div class="check-item '+cl+(isSub?' sub-item':'')+'" id="item-'+i.id+'" onclick="toggleItem(\''+i.id+'\')">';h+='<div class="check-box">'+(s.status==='ok'?'✓':s.status==='na'?'—':'')+'</div>';h+='<div style="flex:1"><div class="check-text"><strong style="color:'+c.color+';font-family:var(--mono);font-size:.7rem;margin-right:6px">'+i.id+'</strong>'+i.text+(isDuerp?'<span class="duerp-tag">DUERP</span>':'')+'</div>';if(i.ref)h+='<div class="check-ref">📎 '+i.ref+'</div>';h+='<div class="check-note" onclick="event.stopPropagation()"><textarea placeholder="Observation…" oninput="setNote(\''+i.id+'\',this.value)">'+(s.note||'')+'</textarea></div></div>';h+='<div class="check-actions"><button class="btn-na '+(s.status==='na'?'active':'')+'" onclick="toggleNA(\''+i.id+'\',event)">N/A</button></div></div>'});h+='</div>'});h+='</section>'});m.innerHTML=h}
+function showCategory(id){activeCategory=id;renderNav();if(id==='all')document.querySelectorAll('.category-section').forEach(s=>s.removeAttribute('hidden'));else document.querySelectorAll('.category-section').forEach(s=>{s.hidden=s.id!=='section-'+id});window.scrollTo({top:document.querySelector('.cat-nav').offsetTop-60,behavior:'smooth'})}
+function exportCSV(){const B='\uFEFF',sep=';',mt={etablissement:document.getElementById('etablissement').value,typeEsms:document.getElementById('type-esms').value,date:document.getElementById('date-inspection').value,inspecteurs:document.getElementById('inspecteurs').value};let csv=B+'Inspection CSSCT — '+(mt.etablissement||'Non renseigné')+sep+sep+sep+sep+sep+'\n'+'Type ESMS'+sep+mt.typeEsms+sep+'Date'+sep+mt.date+sep+'Inspecteur(s)'+sep+'"'+mt.inspecteurs+'"\n\n'+'Catégorie'+sep+'Sous-catégorie'+sep+'ID'+sep+'Point de contrôle'+sep+'Source'+sep+'Statut'+sep+'Référence'+sep+'Observation\n';const esc=s=>'"'+(s||'').replace(/"/g,'""')+'"';CHECKLIST.forEach(c=>{c.groups.forEach(g=>{g.items.forEach(i=>{const s=state[i.id]||{status:'nc',note:''};const src=i.duerp?'DUERP':'Checklist';csv+=esc(c.title)+sep+esc(g.name)+sep+i.id+sep+esc(i.text.replace(/^↳ /,''))+sep+src+sep+(s.status==='ok'?'Conforme':s.status==='na'?'N/A':'Non conforme')+sep+esc(i.ref)+sep+esc(s.note)+'\n'})})});const a=getAllItems();let ok=0,na=0;a.forEach(i=>{if(state[i.id]?.status==='ok')ok++;if(state[i.id]?.status==='na')na++});csv+='\nSYNTHÈSE'+sep+sep+sep+sep+sep+sep+'\nTotal'+sep+a.length+sep+'Conformes'+sep+ok+sep+'NC'+sep+(a.length-ok-na)+sep+'N/A'+sep+na+'\nTaux conformité (hors N/A)'+sep+(a.length-na>0?Math.round(ok/(a.length-na)*100):0)+'%\n';const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),dl=document.createElement('a');dl.href=url;dl.download='CSSCT_'+(mt.etablissement||'ESMS').replace(/\W/g,'_')+'_'+(mt.date||new Date().toISOString().split('T')[0])+'.csv';dl.click();URL.revokeObjectURL(url);showToast('CSV exporté ✓')}
+function saveLocal(){localStorage.setItem('cssct-v3',JSON.stringify({state,meta:{etablissement:document.getElementById('etablissement').value,typeEsms:document.getElementById('type-esms').value,date:document.getElementById('date-inspection').value,inspecteurs:document.getElementById('inspecteurs').value}}));showToast('Sauvegardé 💾')}
+function resetAll(){if(!confirm('Réinitialiser ?'))return;state={};localStorage.removeItem('cssct-v3');document.getElementById('etablissement').value='';document.getElementById('type-esms').value='';document.getElementById('date-inspection').value=new Date().toISOString().split('T')[0];document.getElementById('inspecteurs').value='';renderContent();updateStats();showToast('Réinitialisé')}
+function showToast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500)}
+let ast;const _ti=toggleItem,_tn=toggleNA,_sn=setNote;
+toggleItem=function(id){_ti(id);clearTimeout(ast);ast=setTimeout(saveLocal,3000)};
+toggleNA=function(id,e){_tn(id,e);clearTimeout(ast);ast=setTimeout(saveLocal,3000)};
+setNote=function(id,v){_sn(id,v);clearTimeout(ast);ast=setTimeout(saveLocal,3000)};
+initState();renderNav();renderContent();updateStats();
+</script>
+</body>
+</html>
